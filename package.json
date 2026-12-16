@@ -1,0 +1,12 @@
+{
+  "name": "shrimp",
+  "version": "1.0.0",
+  "description": "Lightweight file sharing between any devices on the same wifi.",
+  "main": "server.js",
+  "bin": { "shrimp": "server.js" },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
