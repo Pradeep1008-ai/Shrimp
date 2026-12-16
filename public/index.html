@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>shrimp</title>
+  <meta name="description" content="Share files between any devices on the same wifi.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    try {
+      var t = localStorage.getItem('shrimp:theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    } catch (e) { document.documentElement.dataset.theme = 'light'; }
+  </script>
+</head>
+<body>
+  <canvas id="art" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <header class="top">
+      <a class="brand" href="/" aria-label="shrimp home">shrimp<span class="brand-dot">.</span></a>
+      <button id="theme" class="icon-btn" type="button" aria-label="Toggle night mode" title="Toggle night mode">
+        <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <!-- Home: start or join -->
+      <section id="home" class="view home">
+<h1 class="hero" style="font-size: 70px;">Transfer files across<em> your wifi.</em></h1>   
+       <!-- <p class="lede">No apps, no accounts, no cloud. Open shrimp on two devices on the same network and pair them with a QR code or a 6‑digit code.</p> -->
+
+        <div class="panel start-panel">
+          <button id="start" class="btn primary wide" type="button">Start a session</button>
+          <div class="sep"><span>or join with a code</span></div>
+          <div class="code-input" id="codebox">
+            <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="6-digit session code" spellcheck="false">
+            <div class="cells" aria-hidden="true"><span></span><span></span><span></span><i></i><span></span><span></span><span></span></div>
+          </div>
+          <p id="join-err" class="err" role="alert" hidden></p>
+        </div>
+      </section>
+
+      <!-- Room: pair + send -->
+      <section id="room" class="view room" hidden>
+        <div class="send-col">
+          <div class="panel">
+            <div class="row-head">
+              <span class="label">Send to</span>
+              <span class="me">You are <button id="rename" class="link" type="button" title="Rename this device"></button></span>
+            </div>
+            <div id="targets" class="chips"></div>
+
+            <label id="drop" class="drop">
+              <input id="file" type="file" multiple>
+              <span class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 16V4M6.5 9.5 12 4l5.5 5.5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="drop-title"><span class="only-desktop">Drop files here or </span><u>select files</u></span>
+              <span class="drop-sub">Any type, any size. They stay on your network.</span>
+            </label>
+
+            <form id="note" class="note" autocomplete="off">
+              <input id="note-text" type="text" placeholder="Send a note or a link…" aria-label="Note or link">
+              <button class="btn" type="submit">Send</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="row-head"><span class="label">Activity</span><button id="clear" class="link" type="button" hidden>Clear</button></div>
+            <ul id="feed" class="feed"></ul>
+            <p id="feed-empty" class="empty">Files and notes you send or receive show up here.</p>
+          </div>
+        </div>
+
+        <aside class="pair-col">
+          <div class="panel pair">
+            <span class="label">Session code</span>
+            <div class="bigcode" id="room-code">——— ———</div>
+            <button id="toggle-qr" class="btn ghost small only-mobile" type="button">Show QR code</button>
+            <div class="qr-block" id="qr-block">
+              <div class="qr-tile"><canvas id="qr" width="240" height="240" aria-label="QR code to join this session"></canvas></div>
+              <p class="hint">Scan with a phone camera, or type the code on another device.</p>
+              <select id="ip" class="ip" hidden aria-label="Network address"></select>
+              <p id="ip-warn" class="err" hidden>This computer isn't on a network. Connect to wifi so other devices can join.</p>
+            </div>
+            <div class="pair-actions">
+              <button id="copy-link" class="btn ghost small" type="button">Copy link</button>
+              <button id="leave" class="btn ghost small" type="button">Leave</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="foot">Files travel over your local network only.</footer>
+  </div>
+
+  <div id="dropveil" class="dropveil" aria-hidden="true"><span>Drop to send</span></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="qr.js"></script>
+  <script src="shrimp.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
